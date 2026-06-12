@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O Desafio do Cerrado</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f8f9f7, #e8f0e8);
+        color: #333;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 900px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      header {
+        text-align: center;
+        padding: 20px 0;
+        border-bottom: 3px solid #2e7d32;
+      }
+      h1 {
+        color: #1e5631;
+        font-size: 2.5rem;
+      }
+      .painel {
+        display: flex;
+        justify-content: space-around;
+        background: #f0f7f0;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 20px 0;
+      }
+      .metric {
+        text-align: center;
+      }
+      .metric h3 {
+        font-size: 1.1rem;
+        color: #2e7d32;
+      }
+      .value {
+        font-size: 1.8rem;
+        font-weight: bold;
+      }
+
+      .fase {
+        min-height: 400px;
+        padding: 30px;
+        background: #fafafa;
+        border-radius: 12px;
+        margin: 20px 0;
+      }
+      .opcao {
+        width: 100%;
+        padding: 18px;
+        margin: 12px 0;
+        font-size: 1.1rem;
+        background: #2e7d32;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .opcao:hover {
+        background: #1b5a23;
+        transform: translateY(-3px);
+      }
+      .feedback {
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-weight: bold;
+      }
+      .success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .danger {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      button.reset {
+        background: #d32f2f;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🚜 O Desafio do Cerrado</h1>
+        <p>
+          <strong
+            >Gestão Sustentável de uma Fazenda no Cerrado Brasileiro</strong
+          >
+        </p>
+      </header>
+
+      <div class="painel" id="painel">
+        <div class="metric">
+          <h3>📈 Produção</h3>
+          <div class="value" id="prod">50</div>
+        </div>
+        <div class="metric">
+          <h3>🌱 Sustentabilidade</h3>
+          <div class="value" id="sust">50</div>
+        </div>
+        <div class="metric">
+          <h3>🤝 Credibilidade</h3>
+          <div class="value" id="cred">50</div>
+        </div>
+      </div>
+
+      <div id="conteudo">
+        <!-- O conteúdo das fases será inserido aqui via JavaScript -->
+      </div>
+
+      <div style="text-align: center; margin-top: 20px">
+        <button class="reset" onclick="reiniciarJogo()">
+          🔄 Reiniciar Jogo
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let fase = 0;
+      let prod = 50;
+      let sust = 50;
+      let cred = 50;
+      let feedback = "";
+
+      const conteudo = document.getElementById("conteudo");
+
+      function atualizarPainel() {
+        document.getElementById("prod").textContent = prod;
+        document.getElementById("sust").textContent = sust;
+        document.getElementById("cred").textContent = cred;
+      }
+
+      function mostrarFase() {
+        let html = "";
+
+        if (fase === 0) {
+          html = `
+          <div class="fase">
+            <h2>Bem-vindo ao Desafio!</h2>
+            <p>Você é o engenheiro agrônomo de uma fazenda de 500 hectares no Cerrado.</p>
+            <p>Seu objetivo: equilibrar <strong>lucro</strong>, <strong>sustentabilidade</strong> e <strong>credibilidade</strong>.</p>
+            <button class="opcao" onclick="proximaFase(1)">🚀 Iniciar Primeira Safra</button>
+          </div>
+        `;
+        } else if (fase === 1) {
+          html = `
+          <div class="fase">
+            <h2>🌱 Capítulo 1: Manejo do Solo</h2>
+            <p>O solo está compactado. As primeiras chuvas estão chegando.</p>
+            <button class="opcao" onclick="escolherOpcao(15, -20, -10, '❌ Erosão severa após as chuvas!', 2)">Opção A: Cultivo Convencional (gradeação pesada)</button>
+            <button class="opcao" onclick="escolherOpcao(-5, 25, 20, '✅ Plantio Direto funcionando muito bem!', 2)">Opção B: Plantio Direto + Rotação de Culturas</button>
+          </div>
+        `;
+        } else if (fase === 2) {
+          html = `
+          <div class="fase">
+            <div class="feedback ${
+              feedback.includes("❌") ? "danger" : "success"
+            }">${feedback}</div>
+            <h2>🐛 Capítulo 2: Pragas</h2>
+            <p>Explosão de cigarrinha-do-milho na safrinha.</p>
+            <button class="opcao" onclick="escolherOpcao(10, -25, -15, '❌ Surgiu resistência e surto de ácaros.', 3)">Opção A: Inseticidas químicos no calendário</button>
+            <button class="opcao" onclick="escolherOpcao(20, 15, 25, '✅ Manejo Integrado de Pragas deu certo!', 3)">Opção B: MIP + Controle Biológico</button>
+          </div>
+        `;
+        } else if (fase === 3) {
+          html = `
+          <div class="fase">
+            <div class="feedback ${
+              feedback.includes("❌") ? "danger" : "success"
+            }">${feedback}</div>
+            <h2>💧 Capítulo 3: Crise Hídrica</h2>
+            <p>Veranico forte + rio perto do limite da outorga.</p>
+            <button class="opcao" onclick="escolherOpcao(25, -30, -30, '❌ Grande impacto ambiental.', 4)">Opção A: Irrigar 24h no máximo</button>
+            <button class="opcao" onclick="escolherOpcao(15, 20, 20, '✅ Irrigação de precisão foi eficiente!', 4)">Opção B: Manejo por sensores e balanço hídrico</button>
+          </div>
+        `;
+        } else if (fase === 4) {
+          let resultado = "";
+          if (sust < 35)
+            resultado = `<h2 style="color:#c62828">🚨 AGRO PREDATÓRIO</h2><p>Lucro rápido, mas destruiu o solo e perdeu mercado.</p>`;
+          else if (prod < 35)
+            resultado = `<h2 style="color:#f57f17">🍂 UTOPIA INVIÁVEL</h2><p>Ambiente preservado, mas a fazenda não é viável financeiramente.</p>`;
+          else if (prod >= 75 && sust >= 75 && cred >= 75)
+            resultado = `<h2 style="color:#2e7d32">🏆 LÍDER DO AGRO SUSTENTÁVEL!</h2><p>Parabéns! Você é referência em agricultura regenerativa.</p>`;
+          else
+            resultado = `<h2 style="color:#1976d2">⚖️ PRODUTOR CONVENCIONAL</h2><p>Resultado equilibrado. Pode melhorar bastante.</p>`;
+
+          html = `
+          <div class="fase">
+            <div class="feedback">${feedback}</div>
+            ${resultado}
+            <p><strong>Pontuação Final:</strong></p>
+            <p>Produção: ${prod} | Sustentabilidade: ${sust} | Credibilidade: ${cred}</p>
+            <button class="opcao" onclick="reiniciarJogo()">Jogar Novamente</button>
+          </div>
+        `;
+        }
+
+        conteudo.innerHTML = html;
+        atualizarPainel();
+      }
+
+      function escolherOpcao(p, s, c, fb, prox) {
+        prod = Math.max(0, Math.min(100, prod + p));
+        sust = Math.max(0, Math.min(100, sust + s));
+        cred = Math.max(0, Math.min(100, cred + c));
+        feedback = fb;
+        fase = prox;
+        mostrarFase();
+      }
+
+      function proximaFase(novaFase) {
+        fase = novaFase;
+        mostrarFase();
+      }
+
+      function reiniciarJogo() {
+        fase = 0;
+        prod = 50;
+        sust = 50;
+        cred = 50;
+        feedback = "";
+        mostrarFase();
+      }
+
+      // Iniciar o jogo
+      mostrarFase();
+    </script>
+  </body>
+</html>
